@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MUMMU DE MYAMYA · Special Propose Menu List</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cormorant Garamond (클래식 영문 세리프), Noto Serif KR (깔끔한 명조), Pretendard (단정한 고딕) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Noto+Serif+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ivory: {
+              bg: '#F6F1E7',
+              card: '#FAF6EE',
+              deep: '#EDE5D5'
+            },
+            espresso: {
+              DEFAULT: '#2C241E',
+              soft: '#5C4A40',
+              muted: '#8A766A'
+            },
+            brass: {
+              DEFAULT: '#B89B67',
+              light: '#D4B475',
+              dark: '#967232'
+            }
+          },
+          fontFamily: {
+            serifEn: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            serifKr: ['"Noto Serif KR"', 'serif'],
+            sansKr: ['"Pretendard"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* 스크롤바 공간 미리 확보하여 팝업 오픈 시 레이아웃 흔들림 방지 */
+    html {
+      scrollbar-gutter: stable;
+    }
+
+    /* 따뜻한 코튼 종이 질감 배경 효과 */
+    body {
+      background-color: #EFE8DA;
+      color: #2C241E;
+      font-family: 'Pretendard', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    .paper-sheet {
+      background-color: #F6F1E7;
+      background-image:
+        radial-gradient(rgba(184, 155, 103, 0.06) 1px, transparent 0),
+        radial-gradient(rgba(44, 36, 30, 0.03) 1px, transparent 0);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+      box-shadow:
+        0 20px 50px rgba(44, 36, 30, 0.12),
+        0 4px 12px rgba(44, 36, 30, 0.06);
+    }
+
+    /* 메뉴판 이중 헤어라인 테두리 */
+    .double-brass-frame {
+      border: 1px solid rgba(184, 155, 103, 0.55);
+      position: relative;
+    }
+    .double-brass-frame::before {
+      content: '';
+      position: absolute;
+      inset: 5px;
+      border: 1px solid rgba(184, 155, 103, 0.32);
+      pointer-events: none;
+    }
+
+    /* 모바일에서도 한 줄로 깔끔하게 들어오고 정확히 정중앙 정렬된 클래식 타이틀 */
+    .restaurant-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(1.3rem, 5.5vw, 2.05rem);
+      white-space: nowrap;
+      letter-spacing: 0.14em;
+      padding-left: 0;
+      margin: 0 auto;
+      font-weight: 600;
+      line-height: 1.2;
+      text-align: center;
+      display: block;
+    }
+
+    /* 메뉴 아이템 터치/호버 애니메이션 */
+    .menu-item-btn {
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .menu-item-btn:hover {
+      background-color: rgba(184, 155, 103, 0.07);
+      transform: translateY(-1px);
+    }
+    .menu-item-btn:active {
+      transform: scale(0.99);
+      background-color: rgba(184, 155, 103, 0.12);
+    }
+
+    /* 팝업 모달 전환 애니메이션 */
+    .modal-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.32s ease;
+    }
+    .modal-backdrop.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      transform: translateY(18px) scale(0.97);
+      opacity: 0;
+      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .modal-backdrop.active .modal-card {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+
+    /* 커스텀 경고 토스트/메시지 창 애니메이션 */
+    @keyframes shakeGentle {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-5px); }
+      40% { transform: translateX(5px); }
+      60% { transform: translateX(-3px); }
+      80% { transform: translateX(3px); }
+    }
+    .toast-shake {
+      animation: shakeGentle 0.36s ease-in-out;
+    }
+
+    /* 상단 플로팅 토스트 진입/퇴장 및 3초 골드 프로그레스 바 */
+    #floating-guard-toast {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+    }
+    #floating-guard-toast.toast-hidden {
+      transform: translate(-50%, -140%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    #floating-guard-toast.toast-visible {
+      transform: translate(-50%, 0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    @keyframes shrinkTimerBar {
+      from { transform: scaleX(1); }
+      to { transform: scaleX(0); }
+    }
+    .timer-bar-active {
+      transform-origin: left center;
+      animation: shrinkTimerBar 3s linear forwards;
+    }
+
+    /* 스페셜 피날레 은은한 금빛 반짝임 */
+    @keyframes subtleGlow {
+      0%, 100% { box-shadow: 0 0 0 1px rgba(184, 155, 103, 0.35), 0 6px 20px rgba(184, 155, 103, 0.12); }
+      50% { box-shadow: 0 0 0 1px rgba(184, 155, 103, 0.65), 0 8px 26px rgba(184, 155, 103, 0.22); }
+    }
+    .special-course-card {
+      animation: subtleGlow 4s ease-in-out infinite;
+    }
+
+    /* 프로포즈 수락 시 파스텔 핑크 하트 & 꽃잎 파티클 애니메이션 */
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) rotate(0deg) scale(0.8);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-420px) rotate(220deg) scale(1.2);
+        opacity: 0;
+      }
+    }
+    .gold-petal {
+      position: fixed;
+      pointer-events: none;
+      z-index: 100;
+      animation: floatUp 2.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center items-start sm:py-8 sm:px-4">
+
+  <!-- 메인 메뉴판 컨테이너 (모바일 전체 너비 / 데스크톱 최대 480px) -->
+  <main class="paper-sheet w-full max-w-[480px] min-h-screen sm:min-h-0 sm:rounded-2xl p-3 sm:p-5">
+    <div class="double-brass-frame rounded-xl px-5 py-9 sm:px-8 sm:py-11">
+
+      <!-- 상단 장식 및 레스토랑 헤더 -->
+      <header class="text-center mb-9">
+        <!-- 오너먼트 심볼 -->
+        <div class="flex items-center justify-center gap-3 text-brass mb-3">
+          <span class="h-[1px] w-10 bg-brass/40"></span>
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" />
+          </svg>
+          <span class="h-[1px] w-10 bg-brass/40"></span>
+        </div>
+
+        <p class="font-serifEn tracking-[0.26em] text-xs uppercase text-brass-dark font-semibold mb-1.5">
+          Private Dining &amp; Memory
+        </p>
+        <h1 class="restaurant-title text-espresso">
+          MUMMU DE MYAMYA
+        </h1>
+        <p class="font-serifEn italic text-[17px] sm:text-[18px] text-espresso-soft mt-1.5 tracking-wide">
+          Special Propose Menu List · 2026.12.01.
+        </p>
+
+        <div class="mt-4 pt-4 border-t border-brass/25 max-w-[310px] mx-auto">
+          <p class="font-serifKr text-sm text-espresso-soft tracking-wide leading-relaxed break-keep">
+            “우리의 지난 계절과, 다가올 계절을 담은 식탁”
+          </p>
+        </div>
+      </header>
+
+      <!-- 코스 메뉴 리스트 -->
+      <section id="menu-list" class="space-y-6" aria-label="프로포즈 코스 메뉴판">
+        <!-- JavaScript로 항목이 채워집니다 -->
+      </section>
+
+      <!-- 하단 푸터 -->
+      <footer class="mt-10 pt-6 border-t border-brass/30 text-center">
+        <p class="font-serifEn italic text-[15px] text-brass-dark tracking-wider">
+          Reserved Exclusively for You
+        </p>
+        <p class="font-serifEn italic text-[15px] text-espresso-soft mt-1.5">
+          Mummu's Note · 진심으로 너를 사랑해
+        </p>
+      </footer>
+
+    </div>
+  </main>
+
+  <!-- YES 미클릭 시 화면 상단에 별도로 떠오르는 3초 타이머 안내 메시지 창 -->
+  <div
+    id="floating-guard-toast"
+    role="alert"
+    aria-live="assertive"
+    class="toast-hidden fixed top-5 left-1/2 z-[70] w-[calc(100%-2rem)] max-w-[390px] rounded-xl bg-espresso text-ivory-card border border-brass/70 shadow-2xl overflow-hidden"
+  >
+    <!-- 상단 3초 카운트다운 얇은 골드 막대바 -->
+    <div class="w-full h-[3px] bg-brass/20 overflow-hidden">
+      <div id="guard-toast-bar" class="h-full w-full bg-brass-light"></div>
+    </div>
+
+    <div id="guard-toast-inner" class="px-4 py-3.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="text-brass-light text-sm">✦</span>
+        <p class="font-serifKr text-[13px] sm:text-sm tracking-wide text-ivory-card">
+          아직 YES를 누르지 않았습니다.
+        </p>
+      </div>
+      <button
+        id="dismiss-guard-toast"
+        type="button"
+        class="text-xs text-brass-light hover:text-ivory-card underline underline-offset-2 shrink-0 px-1 py-0.5"
+      >
+        확인
+      </button>
+    </div>
+  </div>
+
+  <!-- 일반 코스 사진/동영상 팝업 모달 (Course I ~ IV) -->
+  <div id="photo-modal" class="modal-backdrop fixed inset-0 z-50 bg-espresso/75 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card bg-ivory-card w-full max-w-[430px] rounded-2xl border border-brass/50 shadow-2xl overflow-hidden relative">
+
+      <!-- 모달 상단 헤더 -->
+      <div class="px-5 pt-5 pb-3 flex items-start justify-between border-b border-brass/20">
+        <div>
+          <span id="modal-course" class="font-serifEn text-xs tracking-[0.2em] uppercase text-brass-dark font-semibold block">
+            I. AMUSE-BOUCHE
+          </span>
+          <h2 id="modal-title" class="font-sansKr not-italic text-lg font-semibold text-espresso mt-0.5">
+            Beginning of our Love
+          </h2>
+        </div>
+        <button id="close-photo-modal" type="button" class="w-9 h-9 rounded-full flex items-center justify-center text-espresso-soft hover:text-espresso hover:bg-brass/10 transition" aria-label="팝업 닫기">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- 사진 & 동영상 슬라이더 영역 (원본 비율에 맞춰 액자 높이 유동 조절) -->
+      <div id="carousel-touch-area" class="relative bg-ivory-deep select-none overflow-hidden">
+        <div class="w-full relative overflow-hidden bg-espresso/95 flex items-center justify-center">
+          <!-- 이미지 뷰어 -->
+          <img
+            id="modal-photo"
+            src=""
+            alt="추억 사진"
+            class="w-full h-auto max-h-[62vh] object-contain transition-opacity duration-300"
+            onerror="this.src='https://placehold.co/800x600/EDE5D5/5C4A40?text=Our+Sweet+Memory'"
+          />
+
+          <!-- 동영상 뷰어 (슬라이드 타입이 video일 때 표시) -->
+          <video
+            id="modal-video"
+            src=""
+            class="hidden w-full h-auto max-h-[62vh] object-contain"
+            playsinline
+            muted
+            loop
+            controls
+          ></video>
+
+          <!-- 동영상 뱃지 안내 -->
+          <span id="video-badge" class="hidden absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-espresso/75 text-brass-light text-[11px] font-sansKr tracking-wider items-center gap-1">
+            <span>▶</span>
+            <span>VIDEO</span>
+          </span>
+
+          <!-- 좌우 화살표 버튼 -->
+          <button id="prev-photo-btn" type="button" class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-ivory-card/85 text-espresso shadow-md flex items-center justify-center hover:bg-ivory-card active:scale-95 transition z-10" aria-label="이전 미디어">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+          <button id="next-photo-btn" type="button" class="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-ivory-card/85 text-espresso shadow-md flex items-center justify-center hover:bg-ivory-card active:scale-95 transition z-10" aria-label="다음 미디어">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+
+          <!-- 슬라이드 순서 카운터 뱃지 -->
+          <span id="photo-counter" class="absolute bottom-3 right-3 px-2.5 py-0.5 rounded-full bg-espresso/65 text-ivory-card text-xs font-sansKr tracking-wider z-10">
+            1 / 4
+          </span>
+        </div>
+      </div>
+
+      <!-- 페이지네이션 점(Dot) 및 메모 영역 -->
+      <div class="p-5 text-center">
+        <div id="photo-dots" class="flex justify-center gap-1.5 mb-3.5">
+          <!-- 점 인디케이터 동적 생성 -->
+        </div>
+
+        <p id="modal-date" class="text-xs font-medium tracking-wider text-brass-dark uppercase mb-1.5">
+          2025. 06. 02 · 인스타 DM
+        </p>
+        <p id="modal-note" class="font-serifKr text-sm sm:text-[15px] text-espresso leading-relaxed break-keep">
+          “서로의 마음을 확인하고, 우리는 천천히 시작했어.”
+        </p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 마지막 스페셜 코스: 프로포즈 피날레 팝업 모달 (Course V) -->
+  <div id="proposal-modal" class="modal-backdrop fixed inset-0 z-50 bg-espresso/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="proposal-title">
+    <div class="modal-card bg-ivory-card w-full max-w-[430px] rounded-2xl border-2 border-brass shadow-2xl overflow-hidden relative p-2">
+      <div class="border border-brass/35 rounded-xl p-5 sm:p-6 relative">
+
+        <!-- 닫기 버튼 (YES 클릭 전 누르면 상단에 별도의 3초 메시지 창 표시) -->
+        <button
+          id="close-proposal-modal"
+          type="button"
+          class="absolute top-3.5 right-3.5 w-9 h-9 rounded-full flex items-center justify-center text-espresso-soft hover:text-espresso hover:bg-brass/10 active:scale-95 transition cursor-pointer"
+          aria-label="팝업 닫기"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+
+        <!-- 상단 타이틀 -->
+        <div class="text-center mb-4">
+          <span class="inline-block px-3 py-0.5 rounded-full bg-brass/15 text-brass-dark font-serifEn text-xs tracking-[0.2em] uppercase font-semibold mb-2">
+            Mummu’s Special Messege
+          </span>
+          <h2 id="proposal-title" class="font-serifKr text-xl sm:text-lg font-semibold text-espresso break-keep">
+            그리고 오늘, 너에게 전할 메세지
+          </h2>
+          <p class="font-serifKr text-xs sm:text-sm text-espresso-soft mt-1">
+            모든 계절을 함께하고 싶은 마음
+          </p>
+        </div>
+
+        <!-- 메인 커플/무드 사진 (원본 비율 유동 조절, images/finale.jpg 연결) -->
+        <div class="rounded-xl overflow-hidden mb-4 border border-brass/30 shadow-inner bg-espresso/95 flex items-center justify-center">
+          <img
+            id="proposal-photo"
+            src="images/finale.jpg"
+            alt="프로포즈 메인 사진"
+            class="w-full h-auto max-h-[45vh] object-contain"
+            onerror="this.src='https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?auto=format&fit=crop&w=900&q=80'"
+          />
+        </div>
+
+        <!-- 진심을 담은 프로포즈 편지 -->
+        <div class="bg-ivory-bg/90 rounded-xl p-4 border border-brass/25 text-center mb-5">
+          <p class="font-serifKr text-sm text-espresso leading-[1.85] break-keep">
+            예설아, 너는 내 인생에서 없어서는 안 될 사람이야. 나도 평생 너에게 없어서는 안 될 사람이 되고 싶어.<br />
+            <span class="font-semibold text-brass-dark block mt-2 text-[15px]">
+              나와 평생 함께해 줄래?
+            </span>
+          </p>
+        </div>
+
+        <!-- 프로포즈 수락 버튼 영역 (YES 버튼 1개) -->
+        <div id="proposal-action-area">
+          <button
+            type="button"
+            class="accept-proposal-trigger w-full py-3.5 px-6 rounded-xl bg-espresso text-ivory-card font-serifEn font-semibold text-base tracking-[0.22em] shadow-lg hover:bg-espresso/90 active:scale-[0.98] transition flex items-center justify-center border border-brass/60"
+          >
+            YES
+          </button>
+        </div>
+
+        <!-- YES 클릭 후 나타나는 축하 메시지 -->
+        <div id="proposal-accepted-box" class="hidden text-center py-3.5 px-4 rounded-xl bg-brass/15 border border-brass/40">
+          <p class="font-serifEn italic text-base text-brass-dark font-semibold tracking-wider">
+            Our Forever Begins
+          </p>
+          <p class="font-serifKr text-sm text-espresso mt-1">
+            평생 서로 사랑하고 아끼자♥
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * [메뉴 및 사진 데이터 설정 영역]
+     * - images/ 폴더 내 1-1.jpg ~ 4-6.jpg 파일 경로와 연결되어 있습니다.
+     * =========================================================================
+     */
+    const MENU_COURSES = [
+      {
+        id: 'course-1',
+        courseLabel: 'I. AMUSE-BOUCHE',
+        title: 'Beginning of our Love',
+        subtitle: '조심스러운 설렘, 기대와 걱정, 작은 떨림',
+        isSpecial: false,
+        photos: [
+          {
+            type: 'image',
+            url: 'images/1-1.jpg',
+            date: '2025. 06. 02 · 인스타 DM',
+            note: '“서로의 마음을 확인하고, 우리는 천천히 시작했어.”'
+          },
+          {
+            type: 'image',
+            url: 'images/1-2.jpg',
+            date: '2025. 06. 21 · 팔당 주변',
+            note: '“너무나도 떨리는 첫 데이트에선 서로의 심장 소리가 다 들리는 듯 했어.”'
+          },
+          {
+            type: 'image',
+            url: 'images/1-3.jpg',
+            date: '2025. 07. 02 · 포토이즘',
+            note: '“좋아하는 마음이 컸던 우리는 이것저것 많이 해보려 했어.”'
+          },
+          {
+            type: 'image',
+            url: 'images/1-4.jpg',
+            date: '2025. 07. 16 · 대학로 온오프',
+            note: '“조금씩 데이트가 익숙해지고, 서로를 더 알아갔어.”'
+          }
+        ]
+      },
+      {
+        id: 'course-2',
+        courseLabel: 'II. APPETIZER',
+        title: 'First experience with You',
+        subtitle: '오직 너와 처음이었던 순간들',
+        isSpecial: false,
+        photos: [
+          {
+            type: 'image',
+            url: 'images/2-1.jpg',
+            date: '2025. 08. 04 · 대전아쿠아리움',
+            note: '“아쿠아리움에 데이트하러 간 거, 처음이었어.”'
+          },
+          {
+            type: 'image',
+            url: 'images/2-2.jpg',
+            date: '2025. 09. 21 · 이케아',
+            note: '“이케아라는 장소에 간 것도, 너가 처음이야.”'
+          },
+          {
+            type: 'image',
+            url: 'images/2-3.jpg',
+            date: '2025. 10. 03 · 서울역',
+            note: '“각자의 본가에 가기 위해 함께 서울역을 가는 것도 새로운 경험이었어.”'
+          },
+          {
+            type: 'image',
+            url: 'images/2-4.jpg',
+            date: '2025. 10. 18 · 한강',
+            note: '“한강에 돗자리를 들고 나들이를 간 것도 처음이었다??”'
+          },
+          {
+            type: 'image',
+            url: 'images/2-5.jpg',
+            date: '2025. 12. 19 · 크리스마스 마켓',
+            note: '“크리스마스를 위해 특별한 장소에 예약해서 간 것도 처음이라 너무 좋았어.”'
+          },
+          {
+            type: 'image',
+            url: 'images/2-6.jpg',
+            date: '2026. 05. 17 · 삐로 안',
+            note: '“차에 여자친구를 태운 것도, 거기서 이렇게 자는 것도 너가 처음이야♥”'
+          },
+          {
+            type: 'image',
+            url: 'images/2-7.jpg',
+            date: '2026. 09. 27 · 셀프세차장',
+            note: '“세차 데이트도 너무 행복한 첫 경험이었어.”'
+          },
+          {
+            type: 'image',
+            url: 'images/2-8.jpg',
+            date: '2026. 12. 03 · 오빠 냉장고',
+            note: '“여자친구로 냉장고를 채운 것도 나에게는 처음 있는 일이야.”'
+          }
+        ]
+      },
+      {
+        id: 'course-3',
+        courseLabel: 'III. MAIN COURSE',
+        title: 'Becoming Us',
+        subtitle: '따뜻한 익숙함, 깊숙한 소중함',
+        isSpecial: false,
+        photos: [
+          {
+            type: 'image',
+            url: 'images/3-1.jpg',
+            date: '2025. 08. 31 · 의정부 카페',
+            note: '“서울 근교에 카페에 자주 놀러가는게 우리 서로 편안하고 행복했던 것 같아.”'
+          },
+          {
+            type: 'image',
+            url: 'images/3-2.jpg',
+            date: '2025. 09. 10 · 커스텀필름',
+            note: '“어느덧 100일을 맞이하고, 서로를 더 사랑하고 편안해했어.”'
+          },
+          {
+            type: 'image',
+            url: 'images/3-3.jpg',
+            date: '2025. 11. 15 · 춘천',
+            note: '“첫 국내여행으로 너무 달콤하고 소중한 추억들이 많이 생겼어.”'
+          },
+          {
+            type: 'image',
+            url: 'images/3-4.jpg',
+            date: '2025. 12. 04 · 공리단길',
+            note: '“첫 눈이 오고 오빠는 부리나케 애기한테 왔고, 행복한 시간을 보냈어.”'
+          },
+          {
+            type: 'image',
+            url: 'images/3-5.jpg',
+            date: '2025. 12. 25 · 카페 애쉬',
+            note: '“이브를 오빠 집에서 보내고, 크리스마스에 카페 가고. 너무 행복해.”'
+          },
+          {
+            type: 'image',
+            url: 'images/3-6.jpg',
+            date: '2026. 01. 13 · 강릉',
+            note: '“두 번째 국내여행. 제대로 된 추억 동영상을 남겼어!”'
+          },
+          {
+            type: 'image',
+            url: 'images/3-7.jpg',
+            date: '2026. 02. 06 · 강남',
+            note: '“상대의 수술과 병원 일정을 지켜줄 수 있는 든든한 사람이 되어가.”'
+          },
+          {
+            type: 'image',
+            url: 'images/3-8.jpg',
+            date: '2026. 03. 28 · 홍대',
+            note: '“시간은 화살같이 흘러가서 어느덧 300일이나 서로를 사랑했어.”'
+          },
+          {
+            type: 'image',
+            url: 'images/3-9.jpg',
+            date: '2026. 03. 31 · 우이천',
+            note: '“만나고 처음 겪는 벚꽃은 참 편안했어. 흐려서 아쉬웠지만ㅠㅠ”'
+          },
+          {
+            type: 'image',
+            url: 'images/3-10.jpg',
+            date: '2026. 05. 02 · 일산 호수공원',
+            note: '“오빠가 자란 일산에도 애기를 데려갔어!”'
+          },
+          {
+            type: 'image',
+            url: 'images/3-11.jpg',
+            date: '2026. 05. 17 · 대전',
+            note: '“이제는 서로에게 소중한 사람의 결혼식에 서로를 데려가는 사이가 되었어.”'
+          },
+          {
+            type: 'image',
+            url: 'images/3-12.jpg',
+            date: '2026. 06. 18 · 애기 집 앞',
+            note: '“기여운 애기의 삐뉴가 나온 날이야!”'
+          },
+          {
+            type: 'image',
+            url: 'images/3-13.jpg',
+            date: '2026. 08. 06 · 잠실 아쿠아리움',
+            note: '“서로가 좋아하는 것을 같이 좋아해주고, 같이 경험하고.”'
+          }
+        ]
+      },
+      {
+        id: 'course-4',
+        courseLabel: 'IV. CLEANSER',
+        title: 'Wedding Preparation',
+        subtitle: '하나가 될 준비',
+        isSpecial: false,
+        photos: [
+          {
+            type: 'image',
+            url: 'images/4-1.jpg',
+            date: '2026. 03. 28 · 홍대',
+            note: '“어쩌면, 정말정말 첫 결혼 준비의 시작은 이 때 아니었을까?”'
+          },
+          {
+            type: 'image',
+            url: 'images/4-2.jpg',
+            date: '2026. 07. 24 · 애기 본가',
+            note: '“이 날, 어머님과 아버님을 찾아뵙고 준비하려 한다고 본격적으로 말씀드렸지.”'
+          },
+          {
+            type: 'image',
+            url: 'images/4-3.jpg',
+            date: '2026. 08. 02 · 대전',
+            note: '“오빠의 부모님께도 애기가 정식으로 인사드렸고!”'
+          },
+          {
+            type: 'image',
+            url: 'images/4-4.jpg',
+            date: '2026. 08. 09 · 웨딩박람회',
+            note: '“준비를 하며 우리는 플래너도 계약하고, 정식으로 예신 예랑이가 되었어.”'
+          },
+          {
+            type: 'image',
+            url: 'images/4-5.jpg',
+            date: '2026. 08. 16 · 라루체',
+            note: '“그리고 정말 열심히 준비해서 웨딩홀도 예약했어. 기대된다!”'
+          },
+          {
+            type: 'image',
+            url: 'images/4-6.jpg',
+            date: '2026. 10. 11 · 서울숲',
+            note: '“완전 본격 웨딩 느낌 나는, 우리만의 사진도 찍었어.”'
+          }
+        ]
+      },
+      {
+        id: 'course-5',
+        courseLabel: "V. MUMMU'S SPECIAL MESSEGE",
+        title: '그리고 오늘, 너에게 전할 메세지',
+        subtitle: '모든 계절을 함께하고 싶은 마음',
+        isSpecial: true
+      }
+    ];
+
+    // DOM 요소 참조
+    const menuListEl = document.getElementById('menu-list');
+    const photoModal = document.getElementById('photo-modal');
+    const proposalModal = document.getElementById('proposal-modal');
+
+    const modalCourseEl = document.getElementById('modal-course');
+    const modalTitleEl = document.getElementById('modal-title');
+    const modalPhotoEl = document.getElementById('modal-photo');
+    const modalVideoEl = document.getElementById('modal-video');
+    const videoBadgeEl = document.getElementById('video-badge');
+    const modalDateEl = document.getElementById('modal-date');
+    const modalNoteEl = document.getElementById('modal-note');
+    const photoCounterEl = document.getElementById('photo-counter');
+    const photoDotsEl = document.getElementById('photo-dots');
+
+    const prevPhotoBtn = document.getElementById('prev-photo-btn');
+    const nextPhotoBtn = document.getElementById('next-photo-btn');
+    const closePhotoModalBtn = document.getElementById('close-photo-modal');
+    const closeProposalModalBtn = document.getElementById('close-proposal-modal');
+    const carouselTouchArea = document.getElementById('carousel-touch-area');
+
+    // 상단 플로팅 3초 토스트 관련 요소
+    const floatingGuardToast = document.getElementById('floating-guard-toast');
+    const guardToastInner = document.getElementById('guard-toast-inner');
+    const guardToastBar = document.getElementById('guard-toast-bar');
+    const dismissGuardToastBtn = document.getElementById('dismiss-guard-toast');
+
+    // 프로포즈 상태 관련 요소
+    const proposalActionArea = document.getElementById('proposal-action-area');
+    const proposalAcceptedBox = document.getElementById('proposal-accepted-box');
+
+    let currentCourse = null;
+    let currentPhotoIdx = 0;
+    let isProposalAccepted = false;
+    let guardToastTimer = null;
+
+    // 1. 메뉴판 리스트 렌더링
+    function renderMenuList() {
+      menuListEl.innerHTML = '';
+
+      MENU_COURSES.forEach((item) => {
+        const wrapper = document.createElement('article');
+
+        if (item.isSpecial) {
+          wrapper.innerHTML = `
+            <div class="pt-2">
+              <div class="flex items-center justify-center gap-2 mb-3">
+                <span class="h-[1px] flex-1 bg-brass/40"></span>
+                <span class="font-serifEn text-xs tracking-[0.2em] uppercase text-brass-dark font-semibold">
+                  ${item.courseLabel}
+                </span>
+                <span class="h-[1px] flex-1 bg-brass/40"></span>
+              </div>
+
+              <button
+                type="button"
+                data-id="${item.id}"
+                class="menu-item-btn special-course-card w-full text-left rounded-xl bg-ivory-card/90 p-4 border border-brass/50 relative overflow-hidden"
+              >
+                <div class="flex items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <span class="font-serifKr text-[15px] sm:text-base font-semibold text-espresso block break-keep">
+                      ${item.title}
+                    </span>
+                    <p class="font-serifKr text-xs sm:text-[13px] text-espresso-soft mt-1 break-keep">
+                      ${item.subtitle}
+                    </p>
+                  </div>
+                  <span class="h-[1px] flex-1 min-w-[16px] bg-brass/45"></span>
+                  <span class="inline-flex items-center gap-1 text-[11px] font-medium px-3 py-1 rounded-full bg-espresso text-ivory-card whitespace-nowrap shrink-0">
+                    <span>사진보기</span>
+                    <span>✦</span>
+                  </span>
+                </div>
+              </button>
+            </div>
+          `;
+        } else {
+          wrapper.innerHTML = `
+            <div>
+              <div class="flex items-center justify-center gap-2 mb-2">
+                <span class="h-[1px] flex-1 bg-brass/25"></span>
+                <span class="font-serifEn text-xs tracking-[0.2em] uppercase text-brass-dark font-semibold">
+                  ${item.courseLabel}
+                </span>
+                <span class="h-[1px] flex-1 bg-brass/25"></span>
+              </div>
+
+              <button
+                type="button"
+                data-id="${item.id}"
+                class="menu-item-btn w-full text-left rounded-xl px-2.5 py-2.5"
+              >
+                <div class="flex items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <span class="font-serifEn text-[18px] sm:text-[19px] font-semibold text-espresso block break-keep tracking-wide">
+                      ${item.title}
+                    </span>
+                    <p class="font-serifKr text-xs sm:text-[13px] text-espresso-soft mt-1 break-keep">
+                      ${item.subtitle}
+                    </p>
+                  </div>
+                  <span class="h-[1px] flex-1 min-w-[20px] bg-brass/35"></span>
+                  <span class="text-[11px] text-brass-dark font-medium whitespace-nowrap shrink-0">
+                    사진보기
+                  </span>
+                </div>
+              </button>
+            </div>
+          `;
+        }
+
+        menuListEl.appendChild(wrapper);
+      });
+
+      // 각 메뉴 클릭 이벤트 연결
+      menuListEl.querySelectorAll('.menu-item-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const selected = MENU_COURSES.find((c) => c.id === btn.dataset.id);
+          if (!selected) return;
+
+          if (selected.isSpecial) {
+            openProposalModal();
+          } else {
+            openPhotoModal(selected);
+          }
+        });
+      });
+    }
+
+    // 배경 스크롤 잠금 및 우측 스크롤바 여백 보정
+    function lockBodyScroll() {
+      const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+      document.body.style.overflow = 'hidden';
+      if (scrollbarWidth > 0) {
+        document.body.style.paddingRight = `${scrollbarWidth}px`;
+      }
+    }
+
+    function unlockBodyScroll() {
+      document.body.style.overflow = '';
+      document.body.style.paddingRight = '';
+    }
+
+    // 2. 일반 코스 사진/동영상 팝업 열기 & 슬라이드 업데이트
+    function openPhotoModal(course) {
+      currentCourse = course;
+      currentPhotoIdx = 0;
+
+      modalCourseEl.textContent = course.courseLabel;
+      modalTitleEl.textContent = course.title;
+
+      updatePhotoSlide();
+      photoModal.classList.add('active');
+      lockBodyScroll();
+    }
+
+    function updatePhotoSlide() {
+      if (!currentCourse) return;
+      const slides = currentCourse.photos;
+      const slide = slides[currentPhotoIdx];
+
+      if (slide.type === 'video') {
+        modalPhotoEl.classList.add('hidden');
+        modalVideoEl.classList.remove('hidden');
+        videoBadgeEl.classList.remove('hidden');
+        videoBadgeEl.classList.add('flex');
+
+        modalVideoEl.src = slide.url;
+        modalVideoEl.play().catch(() => {});
+      } else {
+        modalVideoEl.pause();
+        modalVideoEl.removeAttribute('src');
+        modalVideoEl.classList.add('hidden');
+        videoBadgeEl.classList.add('hidden');
+        videoBadgeEl.classList.remove('flex');
+
+        modalPhotoEl.classList.remove('hidden');
+        modalPhotoEl.style.opacity = '0.35';
+        modalPhotoEl.src = slide.url;
+        requestAnimationFrame(() => {
+          modalPhotoEl.style.opacity = '1';
+        });
+      }
+
+      modalDateEl.textContent = slide.date;
+      modalNoteEl.textContent = slide.note;
+      photoCounterEl.textContent = `${currentPhotoIdx + 1} / ${slides.length}`;
+
+      // 페이지네이션 점 렌더링
+      photoDotsEl.innerHTML = '';
+      slides.forEach((_, idx) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.ariaLabel = `${idx + 1}번째 슬라이드 보기`;
+        dot.className =
+          idx === currentPhotoIdx
+            ? 'w-5 h-1.5 rounded-full bg-brass-dark transition-all'
+            : 'w-1.5 h-1.5 rounded-full bg-brass/35 hover:bg-brass/60 transition-all';
+        dot.addEventListener('click', () => {
+          currentPhotoIdx = idx;
+          updatePhotoSlide();
+        });
+        photoDotsEl.appendChild(dot);
+      });
+    }
+
+    function closePhotoModal() {
+      modalVideoEl.pause();
+      modalVideoEl.removeAttribute('src');
+      photoModal.classList.remove('active');
+      unlockBodyScroll();
+    }
+
+    function showPrevPhoto() {
+      if (!currentCourse) return;
+      const total = currentCourse.photos.length;
+      currentPhotoIdx = (currentPhotoIdx - 1 + total) % total;
+      updatePhotoSlide();
+    }
+
+    function showNextPhoto() {
+      if (!currentCourse) return;
+      const total = currentCourse.photos.length;
+      currentPhotoIdx = (currentPhotoIdx + 1) % total;
+      updatePhotoSlide();
+    }
+
+    // 3. 스페셜 피날레 (프로포즈 팝업) 열기 / 닫기 / 3초 타이머 안내 창
+    function openProposalModal() {
+      hideGuardToast();
+      proposalModal.classList.add('active');
+      lockBodyScroll();
+    }
+
+    function hideGuardToast() {
+      if (guardToastTimer) {
+        clearTimeout(guardToastTimer);
+        guardToastTimer = null;
+      }
+      floatingGuardToast.classList.remove('toast-visible');
+      floatingGuardToast.classList.add('toast-hidden');
+      guardToastBar.classList.remove('timer-bar-active');
+    }
+
+    function showGuardToast() {
+      if (guardToastTimer) {
+        clearTimeout(guardToastTimer);
+      }
+
+      // 상단 골드 프로그레스 바 애니메이션 재시작
+      guardToastBar.classList.remove('timer-bar-active');
+      void guardToastBar.offsetWidth;
+      guardToastBar.classList.add('timer-bar-active');
+
+      // 토스트 표시 및 흔들림 강조
+      floatingGuardToast.classList.remove('toast-hidden');
+      floatingGuardToast.classList.add('toast-visible');
+
+      guardToastInner.classList.remove('toast-shake');
+      void guardToastInner.offsetWidth;
+      guardToastInner.classList.add('toast-shake');
+
+      // 3초 후 자동 사라짐
+      guardToastTimer = setTimeout(() => {
+        hideGuardToast();
+      }, 3000);
+    }
+
+    function attemptCloseProposalModal() {
+      if (!isProposalAccepted) {
+        showGuardToast();
+        return;
+      }
+      hideGuardToast();
+      proposalModal.classList.remove('active');
+      unlockBodyScroll();
+    }
+
+    // 4. 프로포즈 YES 수락 시 파스텔 핑크 하트 & 꽃잎 파티클 80개 생성
+    function spawnGoldPetals() {
+      const symbols = ['♥', '♡', '❀', '✿', '❁', '✾'];
+      const pastelPinks = ['#F7A8B8', '#F4B6C2', '#FAD2E1', '#E899B4', '#FFCCD5', '#F9BEC7'];
+      for (let i = 0; i < 80; i++) {
+        const petal = document.createElement('span');
+        petal.className = 'gold-petal font-serifEn';
+        petal.textContent = symbols[i % symbols.length];
+        petal.style.left = `${8 + Math.random() * 84}vw`;
+        petal.style.top = `${45 + Math.random() * 40}vh`;
+        petal.style.fontSize = `${14 + Math.random() * 14}px`;
+        petal.style.color = pastelPinks[i % pastelPinks.length];
+        petal.style.animationDelay = `${Math.random() * 0.65}s`;
+        document.body.appendChild(petal);
+
+        setTimeout(() => {
+          petal.remove();
+        }, 3500);
+      }
+    }
+
+    function acceptProposal() {
+      isProposalAccepted = true;
+      hideGuardToast();
+      proposalActionArea.classList.add('hidden');
+      proposalAcceptedBox.classList.remove('hidden');
+      spawnGoldPetals();
+    }
+
+    // 이벤트 리스너 등록
+    prevPhotoBtn.addEventListener('click', showPrevPhoto);
+    nextPhotoBtn.addEventListener('click', showNextPhoto);
+    closePhotoModalBtn.addEventListener('click', closePhotoModal);
+
+    photoModal.addEventListener('click', (e) => {
+      if (e.target === photoModal) closePhotoModal();
+    });
+
+    closeProposalModalBtn.addEventListener('click', attemptCloseProposalModal);
+    proposalModal.addEventListener('click', (e) => {
+      if (e.target === proposalModal) attemptCloseProposalModal();
+    });
+
+    dismissGuardToastBtn.addEventListener('click', hideGuardToast);
+
+    document.querySelectorAll('.accept-proposal-trigger').forEach((btn) => {
+      btn.addEventListener('click', acceptProposal);
+    });
+
+    // 모바일 터치 스와이프 지원 (슬라이드 넘기기)
+    let touchStartX = 0;
+    carouselTouchArea.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].clientX;
+    }, { passive: true });
+
+    carouselTouchArea.addEventListener('touchend', (e) => {
+      const diffX = e.changedTouches[0].clientX - touchStartX;
+      if (Math.abs(diffX) > 40) {
+        if (diffX > 0) showPrevPhoto();
+        else showNextPhoto();
+      }
+    }, { passive: true });
+
+    // 키보드 단축키 지원
+    document.addEventListener('keydown', (e) => {
+      if (photoModal.classList.contains('active')) {
+        if (e.key === 'Escape') closePhotoModal();
+        if (e.key === 'ArrowLeft') showPrevPhoto();
+        if (e.key === 'ArrowRight') showNextPhoto();
+      } else if (proposalModal.classList.contains('active')) {
+        if (e.key === 'Escape') attemptCloseProposalModal();
+      }
+    });
+
+    // 초기 실행
+    renderMenuList();
+  </script>
+</body>
+</html>
